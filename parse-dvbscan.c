@@ -45,6 +45,9 @@
 #include "satellites.h"
 #include "dump-vdr.h"
 
+/* GNU C case ranges / long help text: intentional GNU C in this TU. */
+#pragma GCC diagnostic ignored "-Wpedantic"
+
 #define MAX_LINE_LENGTH 1024    // paranoia, but still possible
 #define DELIMITERS    " \r\n\t"
 
@@ -420,7 +423,7 @@ int vdr_code_from_token(const char * token) {
                         break;
                 default:
                         fatal("%s: could not parse %s\n",
-                                __FUNCTION__, token);
+                                __func__, token);
                     }
 
         while (*++token) {
@@ -440,7 +443,7 @@ int vdr_code_from_token(const char * token) {
                                         pos *= 10;
                                 break;
                         default: fatal("%s: unknown source character '%c'",
-                                        __FUNCTION__, *token);
+                                        __func__, *token);
                         }
                 }
         if (neg)

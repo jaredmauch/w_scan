@@ -11,12 +11,15 @@
 #include "dvbscan.h"    // debugging transponder.
 #include "tools.h"      // hexdump
 
+/* GNU C case ranges / long help text: intentional GNU C in this TU. */
+#pragma GCC diagnostic ignored "-Wpedantic"
+
 #define Hz   1
 #define kHz (1000 * Hz)
 #define MHz (1000 * kHz)
 
-//#define EM_INFO(msg...) info(msg)
-#define EM_INFO(msg...)
+//#define EM_INFO(...) info(__VA_ARGS__)
+#define EM_INFO(...)
 
 /* this struct stores the contents (DVB SI data) of an section buffer,
  * alltogether with the current tuning state of the dvb device.
@@ -221,7 +224,7 @@ static int has_lock(fe_delivery_system_t em_delsys, struct transponder * t) {
         if (t->frequency != em_device.frequency) return 0;
         EM_INFO("%s: f=%u B%uC%dD0M%dT%dG%dY%dS%d\n"
                 "          f=%u B%dC%dD0M%dT%dG%dY%dS%d\n",
-             __FUNCTION__,
+             __func__,
               freq_scale(em_device.frequency, 1e-3), freq_scale(em_device.bandwidth_hz, 1e-6), em_device.fec, em_device.modulation , em_device.transmission, em_device.guard, em_device.hierarchy, em_device.delsys==SYS_DVBT2, 
               freq_scale(t->frequency       , 1e-3), freq_scale(t->bandwidth          , 1e-6), t->coderate  , t->modulation        , t->transmission       , t->guard       , t->hierarchy       , t->delsys==SYS_DVBT2
               );
@@ -326,7 +329,7 @@ int  em_status(fe_status_t * status) {
   for(s=em_sidata->first; s; s=s->next) {
      //char b[256];
      //print_transponder(b, &s->t);
-     //info("%s: try %s (current: %d lo %d highband=%d)\n",__FUNCTION__,b, em_device.frequency, em_device.highband?em_device.lnb_high:em_device.lnb_low, em_device.highband);
+     //info("%s: try %s (current: %d lo %d highband=%d)\n",__func__,b, em_device.frequency, em_device.highband?em_device.lnb_high:em_device.lnb_low, em_device.highband);
      if (has_lock(em_device.delsys, &s->t)) {
         *status = 0x1F; // sync && lock.
         break;
@@ -355,7 +358,7 @@ static const char * table_name(uint16_t id) {
 }
 
 void em_addfilter(struct section_buf * s) {
-  EM_INFO("%s: %s pid=%d\n", __FUNCTION__, table_name(s->table_id), s->pid);
+  EM_INFO("%s: %s pid=%d\n", __func__, table_name(s->table_id), s->pid);
   AddItem(em_runningfilters, s);
 }
 
@@ -366,7 +369,7 @@ void em_readfilters(int * result) {
 
   while ((filter = em_runningfilters->first)) {
      bool data_found = false;
-     if (! maxiter--) fatal("%s: max iterations.\n", __FUNCTION__);
+     if (! maxiter--) fatal("%s: max iterations.\n", __func__);
      for(sidata = em_sidata->first; sidata; sidata = sidata->next) {
         if (filter->table_id != sidata->table_id) {
         // info("(filter->table_id = %d != table_id = %d), table_id_ext = %d, pid = %d\n", filter->table_id, sidata->table_id, sidata->table_id_ext, sidata->pid);
@@ -412,7 +415,7 @@ void em_readfilters(int * result) {
                                          sidata->table_id, sidata->table_id_ext);
                                  parse_psip_vct(sidata->buf, sidata->len, filter->table_id, sidata->table_id_ext);
                                  break;           
-           default:              fatal("%s %d: unhandled table_id %d\n", __FUNCTION__, __LINE__, filter->table_id);
+           default:              fatal("%s %d: unhandled table_id %d\n", __func__, __LINE__, filter->table_id);
            }
       //if (filter->run_once) /* probably i would have to check version nums here. */
       //   break;                 
@@ -460,7 +463,7 @@ static int parse_tp(const char * str) {
            em_device.delsys = SYS_DVBT;
            em_device.stream_id = 0;
            }
-        sscanf(str, "%8s f = %6d kHz I%uB%uC%uD%uT%uG%uY%u",
+        sscanf(str, "%8s f = %6u kHz I%uB%uC%uD%uT%uG%uY%u",
                mbuf, &args[0], &args[1], &args[2], &args[3], &args[4], &args[5], &args[6], &args[7]);
 
         if      (strncmp(mbuf, "QPSK"    , 4) == 0) em_device.modulation = QPSK;
@@ -524,7 +527,7 @@ static int parse_tp(const char * str) {
         else
            mbuf[0]=0;
       //EM_INFO("%s: '%-55s' -> %-8s f = %6d kHz I%sB%sC%sD%sT%sG%sY%s%s\n", \
-      //    __FUNCTION__, str,                                               \
+      //    __func__, str,                                               \
       //    xine_modulation_name(em_device.modulation),                      \
       //    freq_scale(em_device.frequency, 1e-3),                           \
       //    vdr_inversion_name(em_device.inversion),                         \
@@ -545,7 +548,7 @@ static int parse_tp(const char * str) {
         else                                        em_device.modulation = QAM_AUTO;
         em_device.frequency = 1000 * args[0];
       //EM_INFO("%s: '%-55s' -> %-8s f=%d kHz\n",  \
-      //    __FUNCTION__, str,                     \
+      //    __func__, str,                     \
       //    atsc_mod_to_txt(em_device.modulation), \
       //    freq_scale(em_device.frequency, 1e-3));
         break;
@@ -561,7 +564,7 @@ static int parse_tp(const char * str) {
         em_device.symbolrate = 1000 * args[1];
         em_device.fec = FEC_NONE;
       //EM_INFO("%s: '%-55s' -> %-8s f = %d kHz S%dC%s\n", \
-      //    __FUNCTION__, str,                             \
+      //    __func__, str,                             \
       //    xine_modulation_name(em_device.modulation),    \
       //    freq_scale(em_device.frequency, 1e-3),         \
       //    freq_scale(em_device.symbol_rate, 1e-3),         \
@@ -575,7 +578,7 @@ static int parse_tp(const char * str) {
            if (str[1] == '2') em_device.delsys = SYS_DVBS2;
         p = strchr(str, 'f');
         if (!p || !*p) return 0;
-        sscanf(p, "f = %u kHz %c SR = %5d %4s 0,%s %5s ", &args[0], &c, &args[1], fecbuf, robuf, mbuf);
+        sscanf(p, "f = %u kHz %c SR = %5u %4s 0,%s %5s ", &args[0], &c, &args[1], fecbuf, robuf, mbuf);
         em_device.frequency = 1000 * args[0];
         if      (c == 'V') em_device.polarization = POLARIZATION_VERTICAL;
         else if (c == 'R') em_device.polarization = POLARIZATION_CIRCULAR_RIGHT;
@@ -606,7 +609,7 @@ static int parse_tp(const char * str) {
         else if (strncmp(mbuf, "32APSK"  , 6) == 0) em_device.modulation = APSK_32;
         else                                        em_device.modulation = QPSK;
       EM_INFO("%s: '%-55s' -> %-2s f = %d kHz %s SR = %5d %4s 0,%s %5s\n", \
-          __FUNCTION__, str,                                               \
+          __func__, str,                                               \
           sat_delivery_system_to_txt(em_device.delsys),                    \
           freq_scale(em_device.frequency, 1e-3),                           \
           sat_pol_to_txt(em_device.polarization),                          \
@@ -898,10 +901,10 @@ static int parse_logfile(const char * log) {
         int nargs, tmp;
 //                            parse_section:1376: pid 0x10 tid 0x40 table_id_ext 0x0056, 2/3 (version 16)
 //                            parse_section:1376: pid 17 (0x11), tid 66 (0x42), table_id_ext 30 (0x001e), section_number 0, last_section_number 0, version 3\n" 
-        nargs = sscanf(line, "parse_section:%d: pid %x tid %x table_id_ext %x, %i/%i (version %i)",//",
+        nargs = sscanf(line, "parse_section:%d: pid %x tid %x table_id_ext %x, %u/%u (version %u)",//",
                &tmp,&args[0],&args[1],&args[2],&args[3],&args[4],&args[5]);//);
         if (nargs != 7)
-           nargs = sscanf(line, "parse_section:%d: pid %d (%x), tid %d (%x), table_id_ext %d (%x), section_number %i, last_section_number %i, version %i\n",
+           nargs = sscanf(line, "parse_section:%d: pid %u (%x), tid %u (%x), table_id_ext %u (%x), section_number %u, last_section_number %u, version %u\n",
                &tmp,&args[0],&args[1],&args[2],&args[3],&args[4],&args[5],&args[6],&args[7],&args[8]);
         //if (nargs) info("found %d args---------\n", nargs);
         if ((nargs == 7) || (nargs == 10)) {
@@ -999,7 +1002,7 @@ static int parse_logfile(const char * log) {
               case TABLE_SDT_ACT:
               case TABLE_SDT_OTH:  sidata->table_id_ext = transport_stream_id;
                                    break;
-              default: info("%s: no table id.\n", __FUNCTION__);
+              default: info("%s: no table id.\n", __func__);
               }
          //EM_INFO("line %-5d: new sidata: table_id = %-8s, table_id_ext = %u, pid = %u (%u:%u:%u)\n", \
          //     line_no,                                                                               \

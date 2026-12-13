@@ -128,7 +128,7 @@ void dvbscan_dump_tuningdata (  FILE *f,
                                 fprintf (f, "# S[2] <freq> <pol> <sr> <fec> [ro] [mod] [isi] [pls_code] [pls_mode] [# comment]\n");
                                 break;
                         default:
-                                fatal("%s (%d): UNKNOWN SCAN TYPE %d\n", __FUNCTION__, __LINE__, flags->scantype);
+                                fatal("%s (%d): UNKNOWN SCAN TYPE %d\n", __func__, __LINE__, flags->scantype);
                         };
                 fprintf (f, "#------------------------------------------------------------------------------\n");
                 }       /* end if index == 0 */

@@ -41,6 +41,9 @@ namespace COUNTRY {
 #include "extended_frontend.h"
 #endif
 
+/* GNU C case ranges are intentional in this translation unit. */
+#pragma GCC diagnostic ignored "-Wpedantic"
+
 /**************************************************************************************************
  * FREQUENCY CALCULATION SCHEME:
  * each frequency used by w_scan is calculated as follows:
@@ -369,7 +372,7 @@ switch (channellist) {
                         default:        return  SKIP_CHANNEL;
                         }
         default:
-                fatal("%s: undefined channellist %d\n", __FUNCTION__, channellist);
+                fatal("%s: undefined channellist %d\n", __func__, channellist);
                 return SKIP_CHANNEL;
         }
 }
@@ -397,7 +400,7 @@ switch (channellist) {
         case DVBC_FI:
         case DVBC_FR:  return  8000000; // dvb-c, 8MHz step
         default:
-             fatal("%s: undefined channellist %d\n", __FUNCTION__, channellist);
+             fatal("%s: undefined channellist %d\n", __func__, channellist);
              return SKIP_CHANNEL;
         }
 }
@@ -411,7 +414,7 @@ switch (channellist) {
 int max_dvbc_srate(int bandwidth) {
 switch(bandwidth)  {
        case 0 ... 6:
-             fatal("%s %d, using old style DVB API", __FUNCTION__, __LINE__);
+             fatal("%s %d, using old style DVB API", __func__, __LINE__);
              return SKIP_CHANNEL;
 
        case 8000000:
@@ -420,7 +423,7 @@ switch(bandwidth)  {
        case 5000000:
              return (int) (0.5 + ((double) bandwidth) / DVBC_SYMBOL_LEN);
        default:
-             fatal("%s: unknown channel bandwidth %d\n", __FUNCTION__, bandwidth);
+             fatal("%s: unknown channel bandwidth %d\n", __func__, bandwidth);
              return SKIP_CHANNEL;
        }
 }
@@ -942,7 +945,7 @@ int get_user_country(void) {
 
     if (strlen(pbuf) == 2) {
        unsigned int i;
-       verbose("%s: lang id = %s\n", __FUNCTION__, pbuf);
+       verbose("%s: lang id = %s\n", __func__, pbuf);
        for (i = 0; i < COUNTRY_COUNT(country_list); i++)
            if (! strcasecmp(pbuf,country_list[i].short_name)) {
               idx = country_list[i].id;

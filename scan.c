@@ -78,12 +78,16 @@
 #include "si_types.h"
 #include "tools.h"
 
+/* GNU C case ranges / long help text: intentional GNU C in this TU. */
+#pragma GCC diagnostic ignored "-Wpedantic"
+#pragma GCC diagnostic ignored "-Woverlength-strings"
+
 #define USE_EMUL
 #ifdef USE_EMUL
-#define EMUL(fname, fargs...) if (flags.emulate) fname(fargs); else
+#define EMUL(fname, ...) if (flags.emulate) fname(__VA_ARGS__); else
 #define em_static
 #else
-#define EMUL(fname, fargs...)
+#define EMUL(fname, ...)
 #define em_static static
 #endif
 
@@ -411,7 +415,7 @@ static struct transponder* find_transponder_by_freq(struct transponder * tn) {
 
   print_transponder(buffer, tn);
 
-  verbose("        %s(%s)", __FUNCTION__, buffer);
+  verbose("        %s(%s)", __func__, buffer);
 
   if ((tn->type != flags.scantype) || ((tn->frequency < 1) && (!tn->cells->count))) {
      free(buffer);
@@ -515,7 +519,7 @@ static struct transponder * find_transponder(uint16_t original_network_id, uint1
   char buf[128];
   int check_onid = original_network_id > 0;
 
-  verbose("	%s(%u:%u:%u):", __FUNCTION__, original_network_id, network_id, transport_stream_id);
+  verbose("	%s(%u:%u:%u):", __func__, original_network_id, network_id, transport_stream_id);
 
 
   if (transport_stream_id == 0)
@@ -643,7 +647,7 @@ void  list_transponders() {
   struct transponder * t;
   char buf[128];
 
-  verbose("          ================= %s() =======================\n", __FUNCTION__);
+  verbose("          ================= %s() =======================\n", __func__);
   for(t = master_transponders->first; t; t = t->next) {
      print_transponder(buf, t);
      verbose("          %s(%.3u): %s\n", master_transponders->name, t->index, buf);
@@ -686,7 +690,7 @@ void check_duplicate_transponders() {
   char buf[128];
 
 
-  verbose("          %s()\n", __FUNCTION__);
+  verbose("          %s()\n", __func__);
   for(t = master_transponders->first; t; t = t->next) {
      for(t2 = t->next; t2; t2 = t2->next) {
         if (t->delsys != t2->delsys)
@@ -1120,7 +1124,7 @@ static void parse_descriptors(enum table_id t, const unsigned char * buf, int de
  */
 em_static void parse_pat(const unsigned char * buf, uint16_t section_length, uint16_t transport_stream_id, uint32_t flags) {
   verbose("PAT (xxxx:xxxx:%u)\n", transport_stream_id);  
-  hexdump(__FUNCTION__, buf, section_length);
+  hexdump(__func__, buf, section_length);
 
   if (current_tp->transport_stream_id != transport_stream_id) {
      if (current_tp->type == SCAN_TERRESTRIAL) {
@@ -1149,7 +1153,7 @@ em_static void parse_pat(const unsigned char * buf, uint16_t section_length, uin
 
      if (service_id == 0) {
         if (program_number != 16)
-           info("        %s: network_PID = %d (transport_stream_id %d)\n", __FUNCTION__, program_number, transport_stream_id);
+           info("        %s: network_PID = %d (transport_stream_id %d)\n", __func__, program_number, transport_stream_id);
         current_tp->network_PID = program_number;
         continue;
         }
@@ -1176,7 +1180,7 @@ em_static void parse_pmt(const unsigned char * buf, uint16_t section_length, uin
   char * tmp;
   int i;
 
-  hexdump(__FUNCTION__, buf, section_length);
+  hexdump(__func__, buf, section_length);
   s = find_service(current_tp, service_id);
   if (s == NULL) {
      error("PMT for service_id 0x%04x was not in PAT\n", service_id);
@@ -1426,7 +1430,7 @@ em_static void parse_nit(const unsigned char * buf, uint16_t section_length, uin
   bool update_pids;
 
   verbose("%s: (xxxx:%u:xxxx)\n", table_id == 0x40?"NIT(act)":"NIT(oth)", network_id);
-  hexdump(__FUNCTION__, buf, section_length);
+  hexdump(__func__, buf, section_length);
 
   if ((table_id == TABLE_NIT_ACT) && (current_tp->network_id != network_id)) {
      print_transponder(buffer, current_tp);
@@ -1584,7 +1588,7 @@ em_static void parse_nit(const unsigned char * buf, uint16_t section_length, uin
 
 
 em_static void parse_sdt(const unsigned char * buf, uint16_t section_length, uint16_t transport_stream_id) {
-  hexdump(__FUNCTION__, buf, section_length);
+  hexdump(__func__, buf, section_length);
   
   buf += 3;              /*  skip original network id + reserved field */
   
@@ -1618,7 +1622,7 @@ em_static void parse_psip_descriptors(struct service * s, const unsigned char * 
   unsigned char * b = (unsigned char *) buf;
   int descriptor_length;
   
-  hexdump(__FUNCTION__, buf, len);
+  hexdump(__func__, buf, len);
   
   while(len > 0) {
      descriptor_length = b[1];
@@ -1647,7 +1651,7 @@ em_static void parse_psip_vct(const unsigned char * buf, uint16_t section_length
   int pseudo_id = 0xffff;
   unsigned char * b = (unsigned char *) buf + 2;
 
-  hexdump(__FUNCTION__, buf, section_length);
+  hexdump(__func__, buf, section_length);
 
   for(i = 0; i < num_channels_in_section; i++) {
      struct service * s;
@@ -1755,7 +1759,7 @@ static int parse_section(struct section_buf * s) {
   if (! crc_check(&buf[0],section_length+12)) {
      int verbosity = 5;
      int slow_rep_rate = 30 + repetition_rate(flags.scantype, s->table_id);
-     hexdump(__FUNCTION__,&buf[0], section_length+14);
+     hexdump(__func__,&buf[0], section_length+14);
      if (s->timeout < slow_rep_rate) {
         info("increasing filter timeout to %d secs (pid:%d table_id:%d table_id_ext:%d).\n",
              slow_rep_rate,s->pid,s->table_id, s->table_id_ext);
@@ -1977,16 +1981,16 @@ static int start_filter(struct section_buf * s) {
   struct dmx_sct_filter_params f;
 
   if (n_running >= MAX_RUNNING) {
-     verbose("%s: too much filters. skip for now\n", __FUNCTION__); 
+     verbose("%s: too much filters. skip for now\n", __func__); 
      goto err0;
      }
   if ((s->fd = open(s->dmx_devname, O_RDWR)) < 0) {
-     warning("%s: could not open demux.\n", __FUNCTION__);
+     warning("%s: could not open demux.\n", __func__);
      goto err0;
      }
 
   verbosedebug("%s pid %d (0x%04x) table_id 0x%02x\n",
-               __FUNCTION__, s->pid, s->pid, s->table_id);
+               __func__, s->pid, s->pid, s->table_id);
 
   memset(&f, 0, sizeof(f));
   f.pid = (uint16_t) s->pid;
@@ -2023,7 +2027,7 @@ static int start_filter(struct section_buf * s) {
 
 
 static void stop_filter(struct section_buf * s) {
-  verbosedebug("%s: pid %d (0x%04x)\n", __FUNCTION__,s->pid,s->pid);
+  verbosedebug("%s: pid %d (0x%04x)\n", __func__,s->pid,s->pid);
 
   ioctl(s->fd, DMX_STOP);
   close(s->fd);
@@ -2043,7 +2047,7 @@ static void stop_filter(struct section_buf * s) {
 
 static void add_filter(struct section_buf * s) {
   verbosedebug("%s %d: pid=%d (0x%04x), s=%p\n",
-     __FUNCTION__,__LINE__,s->pid, s->pid, s);
+     __func__,__LINE__,s->pid, s->pid, (void *)s);
   EMUL(em_addfilter, s)
   if (start_filter(s)) // could not start filter immediately.
      AddItem(waiting_filters, s);
@@ -2051,7 +2055,7 @@ static void add_filter(struct section_buf * s) {
 
 
 static void remove_filter(struct section_buf * s) {
-  verbosedebug("%s: pid %d (0x%04x)\n",__FUNCTION__,s->pid,s->pid);
+  verbosedebug("%s: pid %d (0x%04x)\n",__func__,s->pid,s->pid);
   stop_filter(s);
 
   if (s->flags & SECTION_FLAG_FREE) {
@@ -2165,7 +2169,7 @@ fe_delivery_system_t atsc_del_sys(fe_modulation_t modulation) {
 
 static void copy_fe_params(struct transponder * dest, struct transponder * source) {
   memcpy(&dest->frequency, &source->frequency,
-        (void *) &source->private_from_here - (void *) &source->frequency);
+        (char *) &source->private_from_here - (char *) &source->frequency);
 
   // NOTE: pointer calc in memcpy is 36 bytes actually.
 }
@@ -2291,7 +2295,7 @@ static int set_frontend(int frontend_fd, struct transponder * t) {
         #define set_cmd_sequence(_cmd, _data)   cmds[sequence_len].cmd = _cmd; \
                                                 cmds[sequence_len].u.data = _data; \
                                                 cmdseq.num = ++sequence_len; \
-                                                info("%s:%d: %-40s = %d\n", __FUNCTION__,__LINE__, \
+                                                info("%s:%d: %-40s = %d\n", __func__,__LINE__, \
                                                       property_name(_cmd), _data)
         #else
         #define set_cmd_sequence(_cmd, _data)   cmds[sequence_len].cmd = _cmd; \
@@ -2851,7 +2855,7 @@ uint16_t fe_get_delsys(int frontend_fd, struct transponder * t) {
   if (ioctl(frontend_fd, FE_GET_PROPERTY, &b) != 0)
      return 0;
 
-  // verbose("        %s %d: current delsys %u\n", __FUNCTION__, __LINE__, p[0].u.data);
+  // verbose("        %s %d: current delsys %u\n", __func__, __LINE__, p[0].u.data);
 
   if (t != NULL) {
      t->delsys = p[0].u.data;
@@ -3129,7 +3133,7 @@ static int initial_tune(int frontend_fd, int tuning_data) {
                  info("(time: %s)", run_time());
                  if (set_frontend(frontend_fd, ptest) < 0) {
                     print_transponder(buffer, ptest);
-                    dprintf(1,"\n%s:%d: Setting frontend failed %s\n", __FUNCTION__, __LINE__, buffer);
+                    dprintf(1,"\n%s:%d: Setting frontend failed %s\n", __func__, __LINE__, buffer);
                     continue;
                     }
                  get_time(&meas_start);
@@ -3357,7 +3361,7 @@ static int initial_tune(int frontend_fd, int tuning_data) {
         info("%s: ", buffer);
         if (set_frontend(frontend_fd, t) < 0) {
            print_transponder(buffer, t);
-           dprintf(1,"\n%s:%d: Setting frontend failed %s\n", __FUNCTION__, __LINE__, buffer);
+           dprintf(1,"\n%s:%d: Setting frontend failed %s\n", __func__, __LINE__, buffer);
            continue;
            }
         if (!flags.emulate) usleep(1500000);

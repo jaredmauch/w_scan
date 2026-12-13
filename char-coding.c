@@ -1,7 +1,7 @@
 /*
  * Simple MPEG/DVB parser to achieve network/service information without initial tuning data
  *
- * Copyright (C) 2006, 2007, 2008, 2009, 2010, 2011 Winfried Koehler 
+ * Copyright (C) 2006, 2007, 2008, 2009, 2010, 2011 Winfried Koehler
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License
@@ -43,12 +43,15 @@
 #include "char-coding.h"
 #include "iconv_codes.h"
 
+/* GNU C case ranges / long help text: intentional GNU C in this TU. */
+#pragma GCC diagnostic ignored "-Wpedantic"
+
 #define MIN(X,Y) (X < Y ? X : Y)
 #define IsCharacterCodingCode(C) (C < 0x20)
 
 /*
  * handle character set correctly (via glib iconv),
- * ISO/EN 300 468 annex A 
+ * ISO/EN 300 468 annex A
  */
 void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * outbytesleft, unsigned user_charset_id) {
   unsigned dvb_charset_id = 9999;
@@ -64,13 +67,13 @@ void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * out
      return;
 
   if (*outbytesleft < (4 * (*inbytesleft) + 1)) {
-     warning("%s %d: inbytesleft = %zu, outbytesleft = %zu\n", __FUNCTION__, __LINE__, *inbytesleft, *outbytesleft);
+     warning("%s %d: inbytesleft = %zu, outbytesleft = %zu\n", __func__, __LINE__, *inbytesleft, *outbytesleft);
      warning("output buffer needs to be bigger than 3 * input length, skipping iconv.\n");
      return;
      }
 
-  first_byte_value = **inbuf; 
-  
+  first_byte_value = **inbuf;
+
   if (IsCharacterCodingCode(first_byte_value)) {
      // ISO/EN 300 468 v011101p, Annex A.2 Selection of character table
      *inbuf += 1; *inbytesleft -= 1; // skip over coding byte
@@ -121,15 +124,15 @@ void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * out
                                         case 0xF: DVBCHARSET("ISO885915"); break; // ISO/IEC 8859-15 W European A.11
                                         default:
                                                warning("%s %d: unknown third byte value 0x%X\n",
-                                                               __FUNCTION__, __LINE__, third_byte_value);
+                                                               __func__, __LINE__, third_byte_value);
                                         }
                                   break;
                               default:
                                     warning("%s %d: unknown second byte value 0x%X\n",
-                                                    __FUNCTION__, __LINE__, second_byte_value);
+                                                    __func__, __LINE__, second_byte_value);
                               }
                         break;
-                        }                   
+                        }
             case 0x11:  DVBCHARSET("ISO-10646");       break; // ISO/IEC 10646   Basic Multilingual Plane
             case 0x12:  DVBCHARSET("ISO-2022-KR");     break; // KSX1001-2004    Korean Character Set
             case 0x13:  DVBCHARSET("GB2312");          break; // GB-2312-1980    Simplified Chinese Character
@@ -151,7 +154,7 @@ void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * out
                         }
             default:
                    warning("%s %d: unknown first byte value 0x%X\n",
-                                   __FUNCTION__, __LINE__, first_byte_value);
+                                   __func__, __LINE__, first_byte_value);
             }
      }
   if (dvb_charset_id > iconv_codes_count()) {
@@ -167,9 +170,9 @@ void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * out
            size_t inbytes = pEuro-*inbuf;
 
            *(pi++) = 0x0B;
-           *(pi++) = 0xA4;
+           *(pi++) = (char) 0xA4;
 
-           verbose("\t\t%s: euro char in iso-6937-2\n", __FUNCTION__);
+           verbose("\t\t%s: euro char in iso-6937-2\n", __func__);
            if (inbytes) {
               char * ibuf = calloc(inbytes + 1, 1);
               strncpy(ibuf, *inbuf, inbytes);
@@ -198,16 +201,16 @@ void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * out
   if (user_charset_id < iconv_codes_count()) {
      char * usr = calloc(strlen(iconv_codes[user_charset_id]) +strlen("//IGNORE") + 1, 1);
      iconv_t conversion_descriptor;
-    
+
      strcpy(usr, iconv_codes[user_charset_id]);
      strcpy(&usr[strlen(iconv_codes[user_charset_id])], "//IGNORE");
 
-   //debug("\t\t%s: converting '%s' from '%s' to '%s'\n", __FUNCTION__, *inbuf, iconv_codes[dvb_charset_id], usr);
+   //debug("\t\t%s: converting '%s' from '%s' to '%s'\n", __func__, *inbuf, iconv_codes[dvb_charset_id], usr);
      conversion_descriptor = iconv_open((const char *) usr, iconv_codes[dvb_charset_id]);
      free(usr);
 
      if (conversion_descriptor == (iconv_t)(-1)) {
-        warning("\t\t%s %d: iconv_open failed.\n", __FUNCTION__, __LINE__);
+        warning("\t\t%s %d: iconv_open failed.\n", __func__, __LINE__);
         switch(errno) {
               case EINVAL:
                    info("\t\tThe conversion from '%s' to '%s' is not supported.\n",
@@ -222,7 +225,7 @@ void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * out
 	size_t result = iconv(conversion_descriptor, inbuf, inbytesleft, outbuf, outbytesleft);
 
         if (result == (size_t)(-1)) {
-           warning("\t\t%s %d: iconv failed.\n", __FUNCTION__, __LINE__);
+           warning("\t\t%s %d: iconv failed.\n", __func__, __LINE__);
            info("\t\t%s\n", strerror(errno));
            switch (errno) {
                   case EILSEQ:
@@ -236,7 +239,7 @@ void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * out
            }
 
         if (iconv_close(conversion_descriptor) == -1) {
-           warning("\t\t%s %d: iconv_close failed.\n", __FUNCTION__, __LINE__);
+           warning("\t\t%s %d: iconv_close failed.\n", __func__, __LINE__);
            info("\t\t%s\n", strerror(errno));
            err++;
            }
@@ -251,7 +254,7 @@ void char_coding(char **inbuf, size_t * inbytesleft, char **outbuf, size_t * out
      size_t i;
      size_t pos = 0;
 
-     for (i = 0; i < nsrc; i++) {  
+     for (i = 0; i < nsrc; i++) {
          switch((uint8_t) *(psrc + i)) {
                //case 0x20 ... 0x7E:
                //case 0xA0 ... 0xFF:
@@ -320,13 +323,13 @@ int get_user_codepage(void) {
     // Note: program's locale is not changed here, since locale isn't given.
     //       the returned char * should be "C", "POSIX" or something valid.
     //       If valid, we can only *guess* which format is returned.
-    //       Assume here something like "de_DE.iso8859-1@euro" or "de_DE.utf-8" 
+    //       Assume here something like "de_DE.iso8859-1@euro" or "de_DE.utf-8"
     if (! (buf = setlocale(cats[cat], "")) || strlen(buf) < 2)
        continue;
 
     buf = strdup(buf);
     pbuf= buf;
-       
+
     if (!  strncmp(buf, "POSIX", MIN(strlen(buf), 5)) ||
         ! (strncmp(buf, "en",    MIN(strlen(buf), 2)) && !isalpha(buf[2])) )
        continue;

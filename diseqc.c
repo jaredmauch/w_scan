@@ -285,13 +285,13 @@ int get_positioner_status (int frontend_fd, int * data) {
         if ((err = ioctl(frontend_fd, FE_DISEQC_SEND_MASTER_CMD, &GetPosStat)) != 0) {
                 verbose("%s: DiSEqC-2.2 cmd RD_POS_STATUS fails - disabling DiSEqC-2.2.\n"
                         "(this is expected, if using DiSEqC-1.2 equipment)\n",
-                        __FUNCTION__);
+                        __func__);
                 return err; // any DiSEqC-1.x is expected to fail
                 }
         if ((err = ioctl(frontend_fd, FE_DISEQC_RECV_SLAVE_REPLY, &PosStat)) != 0) {
                 verbose("%s: DiSEqC-2.2 read slave reply fails - disabling DiSEqC-2.2.\n"
                         "(this is expected, if using DiSEqC-1.2 equipment)\n",
-                        __FUNCTION__);
+                        __func__);
                 return err; // nowhere described.
                 }
         if (PosStat.msg[0] == SLAVE_REPLY_OK) {
@@ -300,7 +300,7 @@ int get_positioner_status (int frontend_fd, int * data) {
                         return 0;
                         }
                 }
-        info("%s: unknown error.\n", __FUNCTION__);
+        info("%s: unknown error.\n", __func__);
         return -1; //unknown error
 }
 
@@ -353,18 +353,18 @@ extern int rotate_rotor (int frontend_fd, int * from, int to, uint8_t voltage_18
                         info("expected rotation %.2fdeg (%.1f sec)\n", rotation_angle, rotor_positioning_time);
                         //switch tone off
                         if (ioctl(frontend_fd, FE_SET_TONE, SEC_TONE_OFF) < 0) {
-                                info("%s: SEC_TONE_OFF failed.\n", __FUNCTION__);
+                                info("%s: SEC_TONE_OFF failed.\n", __func__);
                                 return -1;
                                 }
                         msleep(15);
                         // high voltage for high speed rotation
                         if (ioctl(frontend_fd, FE_SET_VOLTAGE, SEC_VOLTAGE_18) < 0) {
-                                info("%s: SEC_VOLTAGE_18 failed.\n", __FUNCTION__);
+                                info("%s: SEC_VOLTAGE_18 failed.\n", __func__);
                                 return -1;
                                 }
                         msleep(15);
                         if (rotor_command(frontend_fd, ROTOR_CMD_GOTO_SAT_POS_NN, to, 0, 0)) {
-                                info("%s: ROTOR_CMD_GOTO_SAT_POS_NN failed.\n", __FUNCTION__);
+                                info("%s: ROTOR_CMD_GOTO_SAT_POS_NN failed.\n", __func__);
                                 return -1;
                                 }
                         else {
@@ -394,12 +394,12 @@ extern int rotate_rotor (int frontend_fd, int * from, int to, uint8_t voltage_18
                         }
                 // correct tone and voltage
                 if (ioctl(frontend_fd, FE_SET_TONE, hiband ? SEC_TONE_ON : SEC_TONE_OFF)) {
-                        info("%s: FE_SET_TONE failed.\n", __FUNCTION__);
+                        info("%s: FE_SET_TONE failed.\n", __func__);
                         return -1;
                         }
                 msleep(15);
                 if (ioctl(frontend_fd, FE_SET_VOLTAGE, voltage_18)) {
-                        info("%s: FE_SET_VOLTAGE failed.\n", __FUNCTION__);
+                        info("%s: FE_SET_VOLTAGE failed.\n", __func__);
                         return -1;
                         }
                 msleep(15);
@@ -416,11 +416,11 @@ int diseqc_send_msg (int fd, fe_sec_voltage_t v, struct diseqc_cmd **cmd,
         int err;
 
         if ((err = ioctl(fd, FE_SET_TONE, SEC_TONE_OFF))) {
-                info("%s: SEC_TONE_OFF failed.\n", __FUNCTION__);
+                info("%s: SEC_TONE_OFF failed.\n", __func__);
                 return err;
                 }
         if ((err = ioctl(fd, FE_SET_VOLTAGE, v))) {
-                info("%s: FE_SET_VOLTAGE failed.\n", __FUNCTION__);
+                info("%s: FE_SET_VOLTAGE failed.\n", __func__);
                 return err;
                 }
         msleep(15);
@@ -432,7 +432,7 @@ int diseqc_send_msg (int fd, fe_sec_voltage_t v, struct diseqc_cmd **cmd,
                         (*cmd)->cmd.msg[4], (*cmd)->cmd.msg[5]);
 
                 if ((err = ioctl(fd, FE_DISEQC_SEND_MASTER_CMD, &(*cmd)->cmd))) {
-                        info("%s: FE_DISEQC_SEND_MASTER_CMD failed.\n", __FUNCTION__);
+                        info("%s: FE_DISEQC_SEND_MASTER_CMD failed.\n", __func__);
                         return err;
                         }
                 cmd++;
@@ -441,13 +441,13 @@ int diseqc_send_msg (int fd, fe_sec_voltage_t v, struct diseqc_cmd **cmd,
         msleep(15);
 
         if ((err = ioctl(fd, FE_DISEQC_SEND_BURST, b))) {
-                info("%s: FE_DISEQC_SEND_MASTER_CMD failed.\n", __FUNCTION__);
+                info("%s: FE_DISEQC_SEND_MASTER_CMD failed.\n", __func__);
                 return err;
                 }
         msleep(15);
 
         if ((err = ioctl(fd, FE_SET_TONE, t))) {
-                info("%s: FE_SET_TONE failed.\n", __FUNCTION__);
+                info("%s: FE_SET_TONE failed.\n", __func__);
                 return err;
                 }                
         msleep(15);
@@ -504,24 +504,24 @@ static int scr_cmd(int frontend_fd, struct dvb_diseqc_master_cmd * diseqc) {
   int err = 0;
 
   if ((err = ioctl(frontend_fd, FE_SET_TONE, SEC_TONE_OFF))) {
-     info("%s:%d: SEC_TONE_OFF failed.\n", __FUNCTION__, __LINE__);
+     info("%s:%d: SEC_TONE_OFF failed.\n", __func__, __LINE__);
      return err;
      }
 
   if ((err = ioctl(frontend_fd, FE_SET_VOLTAGE, SEC_VOLTAGE_18))) {
-     info("%s:%d: FE_SET_VOLTAGE failed.\n", __FUNCTION__, __LINE__);
+     info("%s:%d: FE_SET_VOLTAGE failed.\n", __func__, __LINE__);
      return err;
      }
   msleep(5); // AN2056: "more than 4ms" after 13V -> 18V; EN50494: 4..22ms
 
   if ((err = ioctl(frontend_fd, FE_DISEQC_SEND_MASTER_CMD, diseqc))) {
-     info("%s:%d: FE_DISEQC_SEND_MASTER_CMD failed.\n", __FUNCTION__, __LINE__);
+     info("%s:%d: FE_DISEQC_SEND_MASTER_CMD failed.\n", __func__, __LINE__);
      return err;
      }
   msleep(5); // no data in AN2056; i guess any value (2..50)msec should be okay.
 
   if ((err = ioctl(frontend_fd, FE_SET_VOLTAGE, SEC_VOLTAGE_13))) {
-     info("%s:%d: FE_SET_VOLTAGE failed.\n", __FUNCTION__, __LINE__);
+     info("%s:%d: FE_SET_VOLTAGE failed.\n", __func__, __LINE__);
      return err;
      }
 
@@ -610,7 +610,7 @@ int setup_scr(int frontend_fd, struct transponder * t, struct lnb_types_st * lnb
      case 1: scr_prepare_tune_EN50494(fIF, config, hiband, horiz, &diseqc);  break;
      case 2: scr_prepare_tune_EN50607(fIF, config, hiband, horiz, &diseqc);  break;
      default: fatal("%s:%d: unknown SCR norm '%d'\n",
-                    __FUNCTION__, __LINE__, config->norm);
+                    __func__, __LINE__, config->norm);
      }
 
   return scr_cmd(frontend_fd, &diseqc);
@@ -644,7 +644,7 @@ int scr_poweroff(int frontend_fd, struct scr * config) {
                 }
              break;
      default: fatal("%s:%d: unknown SCR norm '%d'\n",
-                    __FUNCTION__, __LINE__, config->norm);
+                    __func__, __LINE__, config->norm);
      }  
   return scr_cmd(frontend_fd, &diseqc);  
 }

@@ -45,7 +45,7 @@ uint version = 20170107;
 //#define LIST_DEBUG 1
 
 #ifdef LIST_DEBUG
-#define dbg(s...) info(s)
+#define dbg(...) info(__VA_ARGS__)
 
 // debugging purposes only. do not use in distributed versions.
 void report(pList list) {
@@ -62,8 +62,8 @@ void report(pList list) {
   dbg("--------------------------------------------------------------\n");
 }
 #else
-#define dbg(s...)
-#define report(s...)
+#define dbg(...)
+#define report(...)
 #endif
 
 
@@ -82,7 +82,7 @@ int alphabetically(void * a, void * b, int ascending) {
 
 // initializes a list before first use
 void NewList(pList const list, const char * name) {
-  dbg("%s %d: list:'%s'\n", __FUNCTION__,__LINE__,name);
+  dbg("%s %d: list:'%s'\n", __func__,__LINE__,name);
   list->first   = NULL;
   list->last    = NULL;
   list->count   = 0;
@@ -106,7 +106,7 @@ bool IsMember(pList list, void * item) {
 void ClearList(pList list) {
   while (list->lock);
   list->lock = true;
-  dbg("%s %d: list:'%s'\n", __FUNCTION__,__LINE__,list->name);
+  dbg("%s %d: list:'%s'\n", __func__,__LINE__,list->name);
   pItem p = list->last;
 
   while (p != NULL) {
@@ -126,7 +126,7 @@ void ClearList(pList list) {
 // returns item specified by zero-based index.
 void * GetItem(pList list, uint32_t index) {
   dbg("%s %d: list:'%s'\n",
-     __FUNCTION__,__LINE__,list->name);
+     __func__,__LINE__,list->name);
   pItem p;  
   for(p = list->first; p; p = p->next) {
      dbg("    item%.2u: (prev=%p, p=%p, next=%p)\n", p->index,p->prev,p,p->next);
@@ -143,7 +143,7 @@ void AddItem(pList list, void * item) {
   list->lock = true;
 
   dbg("%s %d: list:'%s' add item: (prev=%p, p=%p, next=%p)\n",
-     __FUNCTION__,__LINE__,list->name,p->prev,p,p->next);
+     __func__,__LINE__,list->name,p->prev,p,p->next);
 
   p->index = list->count;
   p->prev  = list->last;
@@ -170,7 +170,7 @@ void InsertItem(pList list, void * item, uint32_t index) {
   list->lock = true;
 
   dbg("%s %d: list:'%s' item=%p, index=%u\n",
-      __FUNCTION__,__LINE__,list->name, item, index);
+      __func__,__LINE__,list->name, item, index);
 
   pItem prev,next,p = item;
   p->index = 0;
@@ -223,7 +223,7 @@ void UnlinkItem(pList list, void * item, bool freemem) {
   pItem prev,next,p = item;
 
   dbg("%s %d: list:'%s' item=%p, freemem = %d\n",
-     __FUNCTION__, __LINE__, list->name, item, freemem);
+     __func__, __LINE__, list->name, item, freemem);
   if (IsMember(list, item) == false) {
      warning("Cannot %s: item %p is not member of list %s.\n",
               freemem?"delete":"unlink", item, list->name);
@@ -277,7 +277,7 @@ void UnlinkItem(pList list, void * item, bool freemem) {
 
 // remove item from list and free allocated memory.
 void DeleteItem(pList list, void * item) {
-  dbg("%s %d: list:'%s' item=%p\n", __FUNCTION__, __LINE__, list->name, index);
+  dbg("%s %d: list:'%s' item=%p\n", __func__, __LINE__, list->name, index);
   UnlinkItem(list, item, true);
 }
 
@@ -287,7 +287,7 @@ void SwapItem(pList list, pItem a, pItem b) {
   list->lock = true;
 
   dbg("%s %d: list:'%s' a:(prev=%p,p=%p,next=%p) <-> b:(prev=%p,p=%p,next=%p)\n",
-     __FUNCTION__, __LINE__, list->name, a->prev,a,a->next, b->prev,b,b->next);
+     __func__, __LINE__, list->name, a->prev,a,a->next, b->prev,b,b->next);
   uint32_t index_a, index_b;
   if (a == b) {
      list->lock = false;
@@ -316,7 +316,7 @@ void SwapItem(pList list, pItem a, pItem b) {
 // 'compare' to list before first use.
 // warning: procedure is *slow* for large lists. 
 void SortList(pList list, cmp_func compare) {
-  dbg("%s %d: list:'%s'\n",__FUNCTION__, __LINE__, list->name);
+  dbg("%s %d: list:'%s'\n",__func__, __LINE__, list->name);
   pItem c,d;
   if (compare == NULL) {
      warning("sort function not assigned.\n");
@@ -726,7 +726,7 @@ bool fuzzy_section(void * s) {
     NewList(&current_byte, "fuzzy_section: current_byte");
     
     for(j = 0; j < (section->garbage)->count; j++) {
-       buf = GetItem(section->garbage,j) + sizeof(cList);
+       buf = (unsigned char *) GetItem(section->garbage,j) + sizeof(cList);
        for(bi = current_byte.first; bi; bi = bi->next) {
           if (bi->value == buf[i]) {
              bi->count++;
@@ -744,7 +744,7 @@ bool fuzzy_section(void * s) {
     buf[i] = ((byte_item *) current_byte.first)->value;
     }
  
-  hexdump(__FUNCTION__,buf,1024);
+  hexdump(__func__,buf,1024);
   return false; // fail.
 }
 

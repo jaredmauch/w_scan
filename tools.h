@@ -46,24 +46,24 @@
 
 extern int verbosity;
 
-#define dprintf(level, fmt...)   \
+#define dprintf(level, ...)      \
    do {                          \
       if (level <= verbosity) {  \
-         fprintf(stderr, fmt); } \
+         fprintf(stderr, __VA_ARGS__); } \
    } while (0)
 
-#define dpprintf(level, fmt, args...) \
-        dprintf(level, "%s:%d: " fmt, __FUNCTION__, __LINE__ , ##args)
+#define dpprintf(level, fmt, ...) \
+        dprintf(level, "%s:%d: " fmt, __func__, __LINE__, ##__VA_ARGS__)
 
-#define fatal(fmt, args...)  do { dpprintf(-1, "FATAL: " fmt , ##args); exit(1); } while(0)
-#define error(msg...)         dprintf(0, "\nERROR: " msg)
-#define errorn(msg)           dprintf(0, "%s:%d: ERROR: " msg ": %d %s\n", __FUNCTION__, __LINE__, errno, strerror(errno))
-#define warning(msg...)       dprintf(1, "WARNING: " msg)
-#define info(msg...)          dprintf(2, msg)
-#define verbose(msg...)       dprintf(3, msg)
-#define moreverbose(msg...)   dprintf(4, msg)
-#define debug(msg...)        dpprintf(5, msg)
-#define verbosedebug(msg...) dpprintf(6, msg)
+#define fatal(fmt, ...)  do { dpprintf(-1, "FATAL: " fmt, ##__VA_ARGS__); exit(1); } while(0)
+#define error(...)         dprintf(0, "\nERROR: " __VA_ARGS__)
+#define errorn(msg)           dprintf(0, "%s:%d: ERROR: " msg ": %d %s\n", __func__, __LINE__, errno, strerror(errno))
+#define warning(...)       dprintf(1, "WARNING: " __VA_ARGS__)
+#define info(...)          dprintf(2, __VA_ARGS__)
+#define verbose(...)       dprintf(3, __VA_ARGS__)
+#define moreverbose(...)   dprintf(4, __VA_ARGS__)
+#define debug(...)        dpprintf(5, __VA_ARGS__)
+#define verbosedebug(...) dpprintf(6, __VA_ARGS__)
 
 /*******************************************************************************
 /* time functions.

@@ -37,7 +37,10 @@
 #include "atsc_psip_section.h"
 #include "char-coding.h"
 
-#define hd(d)  hexdump(__FUNCTION__, d + 2, d[1])
+/* GNU C case ranges / long help text: intentional GNU C in this TU. */
+#pragma GCC diagnostic ignored "-Wpedantic"
+
+#define hd(d)  hexdump(__func__, d + 2, d[1])
 
 /******************************************************************************
  * returns minimum repetition rates as specified in ETR211 4.4.1 and 4.4.2
@@ -137,7 +140,7 @@ int repetition_rate(scantype_t scan_type, enum table_id table) {
      default:
         fatal("undefined frontend type.\n");
      }
-};
+}
 
 /******************************************************************************
  * 300468 v181 6.2.32 Service descriptor
@@ -498,7 +501,7 @@ void parse_network_name_descriptor (const unsigned char *buf, struct transponder
   unsigned char len = buf[1];
   //hd(buf);
   if (t == NULL) {
-     info("%s: transponder == NULL\n", __FUNCTION__);
+     info("%s: transponder == NULL\n", __func__);
      return;
      }
   if (t->network_name)
@@ -632,7 +635,7 @@ void parse_satellite_delivery_system_descriptor(const unsigned char *buf,
      case 15:t->coderate = FEC_NONE;   break;
      default:
              verbose("\t%s: undefined inner fec %u\n",
-             __FUNCTION__, buf[12] & 0x0F);
+             __func__, buf[12] & 0x0F);
              t->coderate = FEC_AUTO;
      }
   /* some NIT's are broken. */
@@ -642,7 +645,7 @@ void parse_satellite_delivery_system_descriptor(const unsigned char *buf,
      (t->coderate == FEC_9_10) ||
      (t->coderate == FEC_3_5)) {
          verbose("\t%s: fixing broken NIT, setting modulation_system to DVB-S2.\n",
-             __FUNCTION__);
+             __func__);
          t->delsys = SYS_DVBS2;
          }
 }
@@ -877,7 +880,7 @@ void parse_terrestrial_delivery_system_descriptor(const unsigned char * buf,
         } // end other_frequency_flag
      } // end if center_frequency > 0
   if ((t->frequency == 0) && (t->other_frequency_flag == 0)) {
-     verbose("%s: center_freq = 0 && other_frequency_flag = 0 -> set other_frequency_flag = 1\n", __FUNCTION__);
+     verbose("%s: center_freq = 0 && other_frequency_flag = 0 -> set other_frequency_flag = 1\n", __func__);
      t->other_frequency_flag = 1;
      }
 
@@ -1100,7 +1103,7 @@ void parse_T2_delivery_system_descriptor(const unsigned char * buf,
      } //extended info
 
   if ((t->frequency == 0) && (t->other_frequency_flag == 0)) {
-     verbose("%s: center_freq = 0 && other_frequency_flag = 0 -> set other_frequency_flag = 1\n", __FUNCTION__);
+     verbose("%s: center_freq = 0 && other_frequency_flag = 0 -> set other_frequency_flag = 1\n", __func__);
      t->other_frequency_flag = 1;
      }
 
@@ -1112,7 +1115,7 @@ void parse_T2_delivery_system_descriptor(const unsigned char * buf,
 
   if (verbosity >= 4) {
      verbose("%s:%d f%u system_id%u plp_id%u SISO/MISO=%s B%.1f G%d T%d other_frequency%d TFS%d\n",
-            __FUNCTION__,__LINE__,
+            __func__,__LINE__,
             freq_scale(t->frequency, 1e-3), t->system_id, t->plp_id,
             t->SISO_MISO?"MISO":"SISO",
             (t->bandwidth * 1e-6),
@@ -1158,7 +1161,7 @@ void parse_logical_channel_descriptor(const unsigned char * buf, struct transpon
                                                                    //
   if (descriptor_length % 4) {
      verbose("        %s %d: non-LCN data on descriptor 0x83 ?\n",
-            __FUNCTION__, __LINE__);
+            __func__, __LINE__);
      return;
      }
   while(descriptor_length > 3) {                                   //
@@ -1828,7 +1831,7 @@ void parse_SH_delivery_system_descriptor (const unsigned char *buf,
 #else
 //dummy.
 void parse_SH_delivery_system_descriptor (const unsigned char *buf, 
-         struct transponder *t, fe_spectral_inversion_t inversion){};
+         struct transponder *t, fe_spectral_inversion_t inversion){}
 #endif
 
 static __u32 crc_table[256];
